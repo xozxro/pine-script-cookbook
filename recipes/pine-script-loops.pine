@@ -1,0 +1,28 @@
+// Loops
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-loops
+//@version=6
+indicator("Loops")
+len = input.int(100, "Lookback", minval = 1, maxval = 500)
+// for: count the earlier closes at or below this one.
+atOrBelow = 0
+for i = 1 to len
+    if close[i] <= close
+        atOrBelow += 1
+rank = bar_index >= len ? 100.0 * atOrBelow / len : na
+// while: walk back until a bar closed higher.
+back = 1
+while back <= len and close[back] <= close
+    back += 1
+// for...in: count the up days in a row, newest first.
+changes = array.from(close - close[1], close[1] - close[2], close[2] - close[3], close[3] - close[4], close[4] - close[5])
+streak = 0
+for change in changes
+    if change == 0
+        continue
+    if na(change) or change < 0
+        break
+    streak += 1
+plot(back - 1, "Bars since a higher close", color = color.gray, style = plot.style_columns)
+plot(rank, "Percent rank", color = streak >= 3 ? color.teal : color.orange, linewidth = 2)
+hline(90, "90")
+hline(10, "10")

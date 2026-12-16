@@ -1,0 +1,26 @@
+// v6 migration
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-v5-to-v6
+//@version=6
+indicator("v6 migration", overlay = true)
+len = input.int(20, "Length", minval = 2)
+// v6: int / int keeps the fraction, so cast before using it as a length.
+halfLen = int(len / 2)
+slow = ta.ema(close, len)
+fast = ta.ema(close, halfLen)
+// v6: keep ta.* calls on their own lines so they run on every bar.
+crossedUp = ta.crossover(fast, slow)
+slowRising = ta.rising(slow, 3)
+// v6: a condition must be a bool, so compare the number.
+hasVolume = volume > 0
+// v6: and is lazy. The right side runs only when the left side is true.
+signal = hasVolume and crossedUp and slowRising
+plot(slow, "Slow EMA", color = color.orange, linewidth = 2)
+plot(fast, "Fast EMA", color = color.teal)
+bgcolor(fast > slow ? color.new(color.teal, 90) : na, title = "Fast above slow")
+plotshape(signal, "Cross up", shape.triangleup, location.belowbar, color.teal, size = size.small)
+var label tf = na
+if barstate.islast
+    label.delete(tf)
+    // v6: timeframe.period reads "1D" on a daily chart. v5 read "D".
+    // Eight bars back, so the price tags at the right edge don't cover the text.
+    tf := label.new(bar_index - 8, high, "Timeframe " + timeframe.period, style = label.style_label_down, color = color.gray, textcolor = color.white)

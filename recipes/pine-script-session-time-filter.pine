@@ -1,0 +1,23 @@
+// Time filters
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-session-time-filter
+//@version=6
+indicator("Time filters", overlay = true)
+// Month window: November to April. It wraps the year end, so the test is "or".
+inSeason = month >= 11 or month <= 4
+// Date filter: bars from the start of 2022.
+inRange = time >= timestamp("America/New_York", 2022, 1, 1, 0, 0)
+// Weekday and first session of the month.
+isMonday = dayofweek == dayofweek.monday
+newMonth = month != month[1]
+// The signal: a close crossing above its 50-bar SMA.
+sma50 = ta.sma(close, 50)
+crossUp = ta.crossover(close, sma50)
+// The filters decide which signals count.
+taken = crossUp and inSeason and inRange
+skipped = crossUp and not taken
+bgcolor(inSeason and inRange ? color.new(color.blue, 90) : na, title = "Active window")
+barcolor(isMonday ? color.orange : na, title = "Mondays")
+plotshape(newMonth, "First session of the month", shape.circle, location.bottom, color.gray, size = size.tiny)
+plotshape(taken, "Signal taken", shape.triangleup, location.belowbar, color.teal, size = size.small)
+plotshape(skipped, "Signal skipped", shape.xcross, location.belowbar, color.gray, size = size.tiny)
+plot(sma50, "50 SMA", color = color.orange, linewidth = 2)

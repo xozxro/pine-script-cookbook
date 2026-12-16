@@ -1,0 +1,22 @@
+// var and varip
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-var-varip
+//@version=6
+indicator("var and varip")
+// No keyword: created again on every bar, so it never gets past 1.
+plain = 0
+plain += 1
+// var: created once on the first bar, then kept.
+var int bars = 0
+bars += 1
+// A running total with var. This is on-balance volume, built by hand.
+var float myObv = 0.0
+myObv += math.sign(nz(ta.change(close))) * volume
+// varip: like var, and it also keeps changes between ticks of the live bar.
+varip int updates = 0
+updates += 1
+plot(myObv, "OBV with var", color = color.teal, linewidth = 4)
+plot(ta.obv, "ta.obv", color = color.orange)
+// The label sits 30 bars back, on one line, so the price tags at the right edge don't cover it.
+if barstate.islast
+    txt = "plain: " + str.tostring(plain) + ", bars: " + str.tostring(bars) + ", updates: " + str.tostring(updates)
+    label.new(bar_index - 30, myObv, txt, style = label.style_label_down, color = color.teal, textcolor = color.white)

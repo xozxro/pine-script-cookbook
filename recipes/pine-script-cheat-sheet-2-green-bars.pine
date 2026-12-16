@@ -1,0 +1,14 @@
+// Green bars in the last 10
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-cheat-sheet
+//@version=6
+indicator("Green bars in the last 10")
+int count = 0
+for i = 0 to 9
+    if close[i] > open[i]
+        count += 1
+int trend = switch
+    count >= 7 => 1
+    count <= 3 => -1
+    => 0
+plot(count, "Green bars", color = color.teal, linewidth = 2)
+bgcolor(trend == 1 ? color.new(color.green, 85) : trend == -1 ? color.new(color.red, 85) : na)

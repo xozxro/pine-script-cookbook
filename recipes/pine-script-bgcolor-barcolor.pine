@@ -1,0 +1,18 @@
+// bgcolor and barcolor
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-bgcolor-barcolor
+//@version=6
+indicator("bgcolor and barcolor", overlay = true)
+rsi = ta.rsi(close, 14)
+sma50 = ta.sma(close, 50)
+// Background: tint the bars where RSI is stretched. na leaves a bar clear.
+zoneColor = rsi > 70 ? color.new(color.red, 80) : rsi < 30 ? color.new(color.green, 80) : na
+bgcolor(zoneColor, title = "RSI zone")
+// Bars: teal above the average, red below it.
+// A bar that closes against its side is drawn at half strength.
+upBar = close >= open
+aboveColor = upBar ? color.teal : color.new(color.teal, 50)
+belowColor = upBar ? color.new(color.red, 50) : color.red
+trendColor = close > sma50 ? aboveColor : belowColor
+// No average yet means no opinion: na keeps the bar's own color.
+barcolor(na(sma50) ? na : trendColor, title = "Trend bars")
+plot(sma50, "50 SMA", color = color.orange, linewidth = 2)

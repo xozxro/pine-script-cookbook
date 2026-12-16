@@ -1,0 +1,18 @@
+// EMA cross alerts
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-alerts
+//@version=6
+indicator("EMA cross alerts", overlay = true)
+fastLen = input.int(9, "Fast length", minval = 1)
+slowLen = input.int(21, "Slow length", minval = 1)
+fast = ta.ema(close, fastLen)
+slow = ta.ema(close, slowLen)
+crossUp = ta.crossover(fast, slow)
+crossDown = ta.crossunder(fast, slow)
+plot(fast, "Fast EMA", color = color.teal)
+plot(slow, "Slow EMA", color = color.orange, linewidth = 2)
+plotshape(crossUp, "Cross up", shape.triangleup, location.belowbar, color.teal, size = size.small)
+plotshape(crossDown, "Cross down", shape.triangledown, location.abovebar, color.red, size = size.small)
+alertcondition(crossUp, "EMA cross up", "{{ticker}} fast EMA crossed above slow at {{close}}")
+alertcondition(crossDown, "EMA cross down", "{{ticker}} fast EMA crossed below slow at {{close}}")
+if crossUp
+    alert("Cross up at " + str.tostring(close), alert.freq_once_per_bar_close)

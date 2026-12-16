@@ -1,0 +1,25 @@
+// Entry and exit
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-strategy-entry-exit
+//@version=6
+strategy("Entry and exit", overlay = true)
+atrMult = input.float(2.0, "Stop in ATRs", minval = 0.5, step = 0.5)
+rewardMult = input.float(2.0, "Target as a multiple of the stop", minval = 0.5, step = 0.5)
+fast = ta.ema(close, 9)
+slow = ta.ema(close, 21)
+atr = ta.atr(14)
+crossUp = ta.crossover(fast, slow)
+crossDown = ta.crossunder(fast, slow)
+var float stopPrice = na
+var float targetPrice = na
+if crossUp
+    stopPrice := close - atrMult * atr
+    targetPrice := close + atrMult * rewardMult * atr
+    strategy.entry("Long", strategy.long)
+strategy.exit("Long exit", from_entry = "Long", stop = stopPrice, limit = targetPrice)
+if crossDown
+    strategy.close("Long")
+inTrade = strategy.position_size > 0
+plot(fast, "Fast EMA", color = color.teal)
+plot(slow, "Slow EMA", color = color.orange, linewidth = 2)
+plot(inTrade ? stopPrice : na, "Stop", color = color.red, style = plot.style_circles)
+plot(inTrade ? targetPrice : na, "Target", color = color.green, style = plot.style_circles)

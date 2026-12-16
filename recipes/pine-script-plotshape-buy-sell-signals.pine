@@ -1,0 +1,16 @@
+// Buy and sell signals
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-plotshape-buy-sell-signals
+//@version=6
+indicator("Buy and sell signals", overlay = true)
+fastLen = input.int(10, "Fast SMA", minval = 1)
+slowLen = input.int(30, "Slow SMA", minval = 1)
+fast = ta.sma(close, fastLen)
+slow = ta.sma(close, slowLen)
+buy = ta.crossover(fast, slow)
+sell = ta.crossunder(fast, slow)
+busy = volume > 2 * ta.sma(volume, 20)
+plot(fast, "Fast SMA", color = color.teal)
+plot(slow, "Slow SMA", color = color.orange, linewidth = 2)
+plotshape(buy, "Buy", shape.labelup, location.belowbar, color.green, text = "BUY", textcolor = color.white, size = size.small)
+plotshape(sell, "Sell", shape.labeldown, location.abovebar, color.red, text = "SELL", textcolor = color.white, size = size.small)
+plotchar(busy, "Volume spike", "V", location.abovebar, color.gray, size = size.tiny)

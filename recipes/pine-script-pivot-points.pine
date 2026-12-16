@@ -1,0 +1,23 @@
+// Pivot highs and lows
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-pivot-points
+//@version=6
+indicator("Pivot highs and lows", overlay = true)
+leftBars = input.int(5, "Left bars", minval = 1)
+rightBars = input.int(5, "Right bars", minval = 1)
+ph = ta.pivothigh(high, leftBars, rightBars)
+pl = ta.pivotlow(low, leftBars, rightBars)
+// The value arrives rightBars bars late. offset moves the mark back onto the pivot bar.
+plotshape(not na(ph), "Pivot high", shape.triangledown, location.abovebar, color.red, offset = -rightBars, size = size.small)
+plotshape(not na(pl), "Pivot low", shape.triangleup, location.belowbar, color.teal, offset = -rightBars, size = size.small)
+// Keep the last confirmed pivot of each kind as a level.
+var float lastHigh = na
+var float lastLow = na
+if not na(ph)
+    lastHigh := ph
+if not na(pl)
+    lastLow := pl
+// These lines aren't shifted. Each step sits on the bar that confirmed the pivot.
+plot(lastHigh, "Last pivot high", color = color.red, style = plot.style_stepline)
+plot(lastLow, "Last pivot low", color = color.teal, style = plot.style_stepline)
+// For contrast: the 20-bar high has no delay, and it isn't always a peak.
+plot(ta.highest(high, 20), "20-bar high", color = color.gray)

@@ -1,0 +1,19 @@
+// Plot styles and colors
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-plot-styles-colors
+//@version=6
+indicator("Plot styles and colors")
+[macdLine, signalLine, hist] = ta.macd(close, 12, 26, 9)
+// A color from red, green and blue, each 0 to 255.
+signalColor = color.rgb(255, 152, 0)
+// A gradient: red at the bottom of the range, green at the top.
+reach = ta.highest(math.abs(hist), 100)
+histColor = color.from_gradient(hist, -reach, reach, color.red, color.green)
+// Transparency: 0 is solid, 100 is invisible.
+gapColor = macdLine > signalLine ? color.new(color.green, 80) : color.new(color.red, 80)
+crossed = ta.cross(macdLine, signalLine)
+plot(hist, "Histogram", color = histColor, style = plot.style_columns)
+macdPlot = plot(macdLine, "MACD", color = color.blue, linewidth = 2)
+signalPlot = plot(signalLine, "Signal", color = signalColor)
+fill(macdPlot, signalPlot, color = gapColor, title = "Gap")
+plot(crossed ? macdLine : na, "Cross", color = color.purple, linewidth = 4, style = plot.style_circles)
+hline(0, "Zero", color = color.gray, linestyle = hline.style_dotted)

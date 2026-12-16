@@ -1,0 +1,9 @@
+// Up-bar counter
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-cheat-sheet
+//@version=6
+indicator("Up-bar counter")
+var int upBars = 0
+float body = close - open
+if body > 0
+    upBars := upBars + 1
+plot(upBars, "Up bars so far", color = color.teal)

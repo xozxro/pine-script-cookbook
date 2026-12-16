@@ -1,0 +1,17 @@
+// Swing labels
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-labels
+//@version=6
+indicator("Swing labels", overlay = true, max_labels_count = 100)
+swing = input.int(5, "Bars each side", minval = 1)
+pivotHigh = ta.pivothigh(high, swing, swing)
+pivotLow = ta.pivotlow(low, swing, swing)
+if not na(pivotHigh)
+    label.new(bar_index - swing, pivotHigh, str.tostring(pivotHigh, format.mintick), style = label.style_label_down, color = color.red, textcolor = color.white, size = size.small)
+if not na(pivotLow)
+    label.new(bar_index - swing, pivotLow, str.tostring(pivotLow, format.mintick), style = label.style_label_up, color = color.teal, textcolor = color.white, size = size.small)
+var label last = na
+if barstate.islast
+    if na(last)
+        last := label.new(bar_index, close, "", style = label.style_label_right, color = color.gray, textcolor = color.white)
+    label.set_xy(last, bar_index, close)
+    label.set_text(last, "Close " + str.tostring(close, format.mintick))

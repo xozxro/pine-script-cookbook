@@ -1,0 +1,6 @@
+// Weekly close
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-cheat-sheet
+//@version=6
+indicator("Weekly close", overlay = true)
+weekly = request.security(syminfo.tickerid, "W", close)
+plot(weekly, "Weekly close", color = color.purple, linewidth = 2, style = plot.style_stepline)

@@ -1,0 +1,15 @@
+// EMA ribbon
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-cheat-sheet
+//@version=6
+indicator("EMA ribbon", overlay = true)
+src = input.source(close, "Source")
+fastLen = input.int(20, "Fast length", minval = 1)
+slowLen = input.int(50, "Slow length", minval = 1)
+showFill = input.bool(true, "Shade between")
+fast = ta.ema(src, fastLen)
+slow = ta.ema(src, slowLen)
+p1 = plot(fast, "Fast", color = color.teal)
+p2 = plot(slow, "Slow", color = color.orange, linewidth = 2)
+ribbon = fast > slow ? color.teal : color.orange
+fill(p1, p2, color = showFill ? color.new(ribbon, 85) : na)
+plotshape(ta.crossover(fast, slow), "Cross up", shape.triangleup, location.belowbar, color.teal)

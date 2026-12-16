@@ -1,0 +1,40 @@
+// Types and methods
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-types-methods
+//@version=6
+indicator("Types and methods", overlay = true)
+len = input.int(20, "Candles to keep", minval = 1)
+// A type groups fields. A field with a default can be left out of .new().
+type Candle
+    float top
+    float bottom
+    bool up = false
+// A method on one object.
+method size(Candle this) =>
+    this.top - this.bottom
+// Methods on an array of objects.
+method highest(array<Candle> this) =>
+    float best = na
+    for c in this
+        best := na(best) ? c.top : math.max(best, c.top)
+    best
+method lowest(array<Candle> this) =>
+    float best = na
+    for c in this
+        best := na(best) ? c.bottom : math.min(best, c.bottom)
+    best
+method widest(array<Candle> this) =>
+    float best = 0.0
+    for c in this
+        best := math.max(best, c.size())
+    best
+// One array, kept across bars. Each bar adds an object and drops the oldest.
+var candles = array.new<Candle>()
+candles.push(Candle.new(high, low, close > open))
+if candles.size() > len
+    candles.shift()
+newest = candles.last()
+isWidest = candles.size() == len and newest.size() == candles.widest()
+plot(candles.highest(), "Highest high", color = color.teal)
+plot(candles.lowest(), "Lowest low", color = color.red)
+plotshape(isWidest and newest.up, "Widest, up", shape.triangleup, location.belowbar, color.teal, size = size.tiny)
+plotshape(isWidest and not newest.up, "Widest, down", shape.triangledown, location.abovebar, color.red, size = size.tiny)

@@ -1,0 +1,18 @@
+// Inputs
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-inputs
+//@version=6
+indicator("Inputs", overlay = true)
+src = input.source(close, "Source", group = "Basis")
+len = input.int(20, "Length", minval = 2, maxval = 200, group = "Basis")
+maType = input.string("SMA", "Average", options = ["SMA", "EMA"], group = "Basis", tooltip = "The average the bands are built around.")
+mult = input.float(2.0, "Width", minval = 0.5, step = 0.25, group = "Bands", tooltip = "Standard deviations from the basis to each band.")
+showBands = input.bool(true, "Show bands", group = "Bands")
+upColor = input.color(color.teal, "Band colours", inline = "colors", group = "Style")
+dnColor = input.color(color.red, "", inline = "colors", group = "Style")
+sma = ta.sma(src, len)
+ema = ta.ema(src, len)
+basis = maType == "SMA" ? sma : ema
+dev = mult * ta.stdev(src, len)
+plot(basis, "Basis", color = color.orange, linewidth = 2)
+plot(showBands ? basis + dev : na, "Upper band", color = upColor)
+plot(showBands ? basis - dev : na, "Lower band", color = dnColor)

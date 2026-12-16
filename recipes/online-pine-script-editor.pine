@@ -1,0 +1,11 @@
+// RSI with levels
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/online-pine-script-editor
+//@version=6
+indicator("RSI with levels")
+len = input.int(14, "Length", minval = 1)
+r = ta.rsi(close, len)
+plot(r, "RSI", color = color.purple, linewidth = 2)
+hline(70, "Overbought")
+hline(30, "Oversold")
+shade = r > 70 ? color.new(color.red, 85) : r < 30 ? color.new(color.green, 85) : na
+bgcolor(shade, title = "Outside the range")

@@ -1,0 +1,12 @@
+// MACD
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-function-reference
+//@version=6
+indicator("MACD")
+fastLen = input.int(12, "Fast length", minval = 1)
+slowLen = input.int(26, "Slow length", minval = 1)
+sigLen = input.int(9, "Signal length", minval = 1)
+[macdLine, signalLine, hist] = ta.macd(close, fastLen, slowLen, sigLen)
+plot(hist, "Histogram", color = hist >= 0 ? color.teal : color.maroon, style = plot.style_columns)
+plot(macdLine, "MACD", color = color.blue)
+plot(signalLine, "Signal", color = color.orange)
+hline(0, "Zero")

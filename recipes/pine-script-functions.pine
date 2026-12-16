@@ -1,0 +1,18 @@
+// Functions
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-functions
+//@version=6
+indicator("Functions", overlay = true)
+len = input.int(20, "Length", minval = 1)
+mult = input.float(2.0, "Width", minval = 0.5, step = 0.5)
+// One line: the expression after => is the result.
+pctFrom(a, b) => (a - b) / b * 100
+// Several lines: the last line is the result. This one returns three values.
+channel(float src, simple int length, float width = 2.0) =>
+    middle = ta.ema(src, length)
+    reach = width * ta.ema(ta.tr, length)
+    [middle, middle + reach, middle - reach]
+[mid, upper, lower] = channel(close, len, mult)
+gap = pctFrom(close, mid)
+plot(mid, "Middle", color = gap >= 0 ? color.teal : color.red, linewidth = 2)
+plot(upper, "Upper", color = color.gray)
+plot(lower, "Lower", color = color.gray)

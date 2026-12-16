@@ -1,0 +1,12 @@
+// Weekly trend
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-multi-timeframe
+//@version=6
+indicator("Weekly trend", overlay = true)
+len = input.int(10, "Weekly SMA length", minval = 1)
+weeklySma = request.security(syminfo.tickerid, "W", ta.sma(close, len)[1], lookahead = barmerge.lookahead_on)
+weeklyClose = request.security(syminfo.tickerid, "W", close[1], lookahead = barmerge.lookahead_on)
+up = weeklyClose > weeklySma
+down = weeklyClose < weeklySma
+trendColor = up ? color.teal : down ? color.red : color.gray
+plot(weeklySma, "Weekly SMA", color = trendColor, linewidth = 2, style = plot.style_stepline)
+bgcolor(up ? color.new(color.teal, 90) : down ? color.new(color.red, 90) : na, title = "Weekly trend")

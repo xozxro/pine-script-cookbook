@@ -1,0 +1,17 @@
+// Repainting vs confirmed
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-repainting
+//@version=6
+indicator("Repainting vs confirmed", overlay = true)
+// Unsafe: lookahead on with no offset can read the week's final high on history.
+leakyHigh = request.security(syminfo.tickerid, "W", high, lookahead = barmerge.lookahead_on)
+// Doesn't repaint: last week's high, fixed for the whole week.
+safeHigh = request.security(syminfo.tickerid, "W", high[1], lookahead = barmerge.lookahead_on)
+crossedUp = ta.crossover(close, safeHigh)
+breakout = crossedUp and barstate.isconfirmed
+var float lastBreakout = na
+if breakout
+    lastBreakout := close
+plot(leakyHigh, "This week's high (repaints)", color = color.red, style = plot.style_stepline)
+plot(safeHigh, "Last week's high (safe)", color = color.teal, linewidth = 2, style = plot.style_stepline)
+plot(lastBreakout, "Last breakout close", color = color.gray, style = plot.style_circles)
+plotshape(breakout, "Confirmed breakout", shape.triangleup, location.belowbar, color.teal, size = size.small)

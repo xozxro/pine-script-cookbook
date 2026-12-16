@@ -1,0 +1,18 @@
+// Rolling window array
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-arrays
+//@version=6
+indicator("Rolling window array", overlay = true)
+len = input.int(20, "Window length", minval = 2)
+var array<float> window = array.new<float>()
+array.push(window, close)
+if array.size(window) > len
+    array.shift(window)
+float weightedSum = 0.0
+float weightTotal = 0.0
+for [i, price] in window
+    weightedSum += price * (i + 1)
+    weightTotal += i + 1
+plot(array.max(window), "Window high", color = color.teal)
+plot(array.min(window), "Window low", color = color.red)
+plot(array.avg(window), "Window average", color = color.orange, linewidth = 2)
+plot(weightedSum / weightTotal, "Weighted average", color = color.purple)

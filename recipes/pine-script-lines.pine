@@ -1,0 +1,23 @@
+// Support and resistance lines
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-lines
+//@version=6
+indicator("Support and resistance lines", overlay = true, max_lines_count = 500)
+len = input.int(20, "Lookback", minval = 2)
+hi = ta.highest(high, len)
+lo = ta.lowest(low, len)
+// The bar that set each level. ta.highestbars() returns 0 or a negative offset.
+hiBar = bar_index + ta.highestbars(high, len)
+loBar = bar_index + ta.lowestbars(low, len)
+// Two lines, created once. Each bar moves them to the current levels.
+var line resistance = line.new(na, na, na, na, extend = extend.right, color = color.red, width = 2)
+var line support = line.new(na, na, na, na, extend = extend.right, color = color.teal, width = 2)
+line.set_xy1(resistance, hiBar, hi)
+line.set_xy2(resistance, bar_index + 1, hi)
+line.set_xy1(support, loBar, lo)
+line.set_xy2(support, bar_index + 1, lo)
+// A new line for each breakout: the old level, from its high to the bar that cleared it.
+// Only the last 250 bars get one, so the script stays under the line cap.
+breakout = close > hi[1] and close[1] <= hi[2]
+recent = last_bar_index - bar_index < 250
+if breakout and recent
+    line.new(hiBar[1], hi[1], bar_index, hi[1], color = color.gray, style = line.style_dashed)

@@ -1,0 +1,21 @@
+// Common errors, fixed
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-common-errors
+//@version=6
+indicator("Common errors, fixed", overlay = true, max_labels_count = 500)
+// Undeclared identifier: declare a name above the first line that reads it.
+len = input.int(20, "EMA length", minval = 1)
+// Could not find function: v6 built-ins carry a namespace. ta.ema(), not ema().
+ema = ta.ema(close, len)
+// A condition must be a "bool": compare the number. A bare volume fails.
+hasVolume = volume > 0
+// A variable that starts empty needs a type.
+var float lastCross = na
+crossedUp = ta.crossover(close, ema)
+// Mismatched input: the block under the if is indented four spaces.
+if crossedUp and hasVolume
+    // ":=" changes a variable. A second "=" is an "already declared" error.
+    lastCross := close
+    // Cannot call with argument: label text is a string, so convert the price.
+    label.new(bar_index, low, str.tostring(close, format.mintick), style = label.style_label_up, color = color.teal, textcolor = color.white, size = size.small)
+plot(ema, "EMA", color = color.orange, linewidth = 2)
+plot(lastCross, "Last cross up", color = color.teal, style = plot.style_linebr)
